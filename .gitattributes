@@ -1,0 +1,7 @@
+* text=auto
+*.py text eol=lf
+*.bat text eol=crlf
+*.avi binary
+*.mp4 binary
+*.pt binary
+*.jpg binary

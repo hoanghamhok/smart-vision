@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Smart Vision · Giám sát đồ vật</title>
+    <link rel="icon" href="/static/logo.svg" />
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand"><img src="/static/logo.svg" alt="" />Smart Vision</div>
+        <nav>
+          <button id="liveTab" class="current"><i data-icon="focus"></i>Giám sát</button>
+          <button id="historyTab"><i data-icon="history"></i>Lịch sử<span id="badge" hidden></span></button>
+          <a id="report" target="_blank" rel="noopener"
+            ><i data-icon="chart"></i>Thống kê<i data-icon="external"></i
+          ></a>
+        </nav>
+        <span class="connection" id="network"
+          ><span class="dot"></span><span id="networkText">Đang kết nối</span></span
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="live">
+        <div class="heading">
+          <div>
+            <h1>Giám sát đồ vật</h1>
+            <p>Theo dõi người và phát hiện đồ vật có thể bị bỏ quên.</p>
+          </div>
+          <span class="model"><i data-icon="chip"></i>YOLO11s <b>·</b> YOLO-World <b>·</b> Trừ nền</span>
+        </div>
+        <div class="layout">
+          <div class="column">
+            <article class="monitor card">
+              <div class="bar">
+                <div class="title">
+                  <i data-icon="video"></i><strong id="sourceName">ABODA · Phòng học</strong>
+                </div>
+                <span class="status" id="status">Xem trước</span>
+              </div>
+              <div class="viewport" id="viewport">
+                <div id="stage">
+                  <img id="screen" alt="Khung hình giám sát" draggable="false" hidden />
+                  <div id="selection" hidden></div>
+                </div>
+                <div class="notice" id="notice">
+                  <i data-icon="video"></i><span id="noticeText">Đang tải video mẫu…</span>
+                </div>
+                <div class="overlay" id="loading" hidden>
+                  <div class="spinner"></div>
+                  <span id="loadText">Đang khởi tạo mô hình…</span>
+                </div>
+              </div>
+              <div class="progress"><div id="progress"></div></div>
+              <div class="bar bottom">
+                <span class="mono" id="time">--:-- / --:--</span>
+                <div class="tools">
+                  <button id="draw" class="quiet"><i data-icon="crop"></i><span>Vẽ vùng</span></button>
+                  <button id="clear" class="quiet" hidden>Xóa vùng</button>
+                  <button id="expand" class="quiet" title="Toàn màn hình" aria-label="Toàn màn hình">
+                    <i data-icon="expand"></i>
+                  </button>
+                </div>
+              </div>
+            </article>
+            <div class="card stats">
+              <div><i data-icon="user"></i><span>Người</span><strong id="people">0</strong></div>
+              <div><i data-icon="bag"></i><span>Đồ vật</span><strong id="items">0</strong></div>
+              <div><i data-icon="clock"></i><span>Đang chờ</span><strong id="waiting">0</strong></div>
+              <div><i data-icon="bell"></i><span>Cảnh báo</span><strong id="alerts">0</strong></div>
+            </div>
+          </div>
+          <aside class="card settings">
+            <h2><i data-icon="settings"></i>Thiết lập phiên</h2>
+            <fieldset id="form">
+              <label>Nguồn hình ảnh</label>
+              <div class="segmented" id="sources">
+                <button data-source="demo" class="selected">Mẫu</button
+                ><button data-source="upload">Video</button><button data-source="camera">Webcam</button>
+              </div>
+              <div id="demoInfo" class="hint">
+                Video ABODA bắt đầu từ giây 26, ngay trước khi túi được đặt lên bàn.
+              </div>
+              <div id="uploader" hidden>
+                <input
+                  type="file"
+                  id="file"
+                  accept="video/mp4,video/webm,video/quicktime,.mkv,.avi,.m4v"
+                  hidden
+                />
+                <button class="upload" id="choose">
+                  <i data-icon="upload"></i><span>Chọn video · tối đa 1 GB</span>
+                </button>
+              </div>
+              <div id="cam" class="row" hidden>
+                <label for="camera">Camera</label
+                ><select id="camera"></select>
+                <button class="secondary" id="snap">Xem thử</button>
+              </div>
+              <div class="divider"></div>
+              <div class="row">
+                <label for="timeout">Thời gian chờ</label>
+                <div class="num"><input id="timeout" type="number" min="1" max="600" value="30" /> giây</div>
+              </div>
+              <div class="row" id="speedRow">
+                <label for="speed">Tốc độ phát</label>
+                <select id="speed">
+                  <option value="1">1×</option>
+                  <option value="2">2×</option>
+                  <option value="4" selected>4×</option>
+                  <option value="8">8×</option>
+                </select>
+              </div>
+              <details class="objects">
+                <summary>Đồ vật có sẵn <span id="classTotal"></span></summary>
+                <div class="bulk">
+                  <button id="selectAll">Chọn tất cả</button><button id="selectNone">Bỏ chọn</button>
+                </div>
+                <div id="classes"></div>
+                <div class="hint">
+                  Bỏ chọn chỉ tắt lớp YOLO11 tương ứng. Hai phương pháp khác vẫn có thể thấy vật này.
+                </div>
+              </details>
+              <div class="row">
+                <label for="prompts">Tìm thêm theo tên</label><small id="promptTotal"></small>
+              </div>
+              <textarea
+                id="prompts"
+                rows="2"
+                maxlength="600"
+                spellcheck="false"
+                placeholder="Ví dụ: ví tiền, chìa khóa, purple bag"
+              ></textarea>
+              <div class="hint">Tách tên bằng dấu phẩy. Để trống để tắt YOLO-World.</div>
+              <details class="vocab">
+                <summary>Gợi ý tên tiếng Việt</summary>
+                <div id="suggestions"></div>
+                <div class="hint">
+                  Các tên ngoài danh sách được gửi nguyên văn vào model trên máy. Ưu tiên dùng tiếng Anh cho
+                  tên mới.
+                </div>
+              </details>
+              <label class="check"
+                ><input type="checkbox" id="background" checked />Tìm cả vật chưa xác định</label
+              >
+              <div class="hint">Giữ camera cố định và để vùng đặt đồ trống lúc đầu.</div>
+              <details>
+                <summary>Tùy chỉnh nâng cao</summary>
+                <div class="row">
+                  <label for="confidence">Ngưỡng YOLO11</label><output id="confOut"></output>
+                </div>
+                <input type="range" min="10" max="90" value="35" step="5" id="confidence" />
+                <div class="row">
+                  <label for="worldConfidence">Ngưỡng YOLO-World</label><output id="worldOut"></output>
+                </div>
+                <input type="range" min="10" max="90" value="28" id="worldConfidence" />
+                <div class="row">
+                  <label for="radius">Khoảng cách gần</label><output id="radiusOut"></output>
+                </div>
+                <input type="range" min="10" max="150" value="45" step="5" id="radius" />
+                <div class="hint">Tính theo chiều cao người trong ảnh, đo từ tâm vật đến khung người.</div>
+                <label class="check"
+                  ><input type="checkbox" id="owner" checked />Cần thấy người từng ở gần đồ vật</label
+                >
+                <label class="check"><input type="checkbox" id="telegram" />Gửi ảnh qua Telegram</label>
+                <div class="hint" id="telegramHint"></div>
+              </details>
+            </fieldset>
+            <div class="actions">
+              <button class="primary" id="start">
+                <i data-icon="play"></i><span>Bắt đầu giám sát</span>
+              </button>
+              <button class="primary stop" id="stop" hidden><i data-icon="stop"></i>Dừng giám sát</button>
+              <div class="local"><i data-icon="shield"></i><span id="local">Xử lý và lưu trên máy</span></div>
+            </div>
+          </aside>
+        </div>
+        <div id="feedback" role="alert" hidden></div>
+        <article class="card list">
+          <div class="bar">
+            <h2>Đồ vật trong khung hình</h2>
+            <span class="hint" id="performance"></span>
+          </div>
+          <div id="tracks" class="entries"></div>
+        </article>
+        <article class="card list">
+          <div class="bar">
+            <h2>Cảnh báo trong phiên</h2>
+            <button class="quiet" id="seeAll">Xem lịch sử <i data-icon="arrow"></i></button>
+          </div>
+          <div id="recent" class="entries"></div>
+        </article>
+      </section>
+      <section id="history" hidden>
+        <div class="heading">
+          <div>
+            <h1>Lịch sử cảnh báo</h1>
+            <p id="totals"></p>
+          </div>
+          <a class="secondary" href="/api/export"><i data-icon="download"></i>Xuất CSV</a>
+        </div>
+        <article class="card list">
+          <div class="bar">
+            <h2>Sự kiện đã lưu</h2>
+            <select id="filter">
+              <option value="">Tất cả</option>
+              <option value="pending">Chờ xem</option>
+              <option value="confirmed">Đúng</option>
+              <option value="false">Báo sai</option>
+            </select>
+          </div>
+          <div class="entries" id="all"></div>
+          <div class="pager">
+            <button class="secondary" id="prev">Trước</button><span id="page"></span
+            ><button class="secondary" id="next">Sau</button>
+          </div>
+        </article>
+      </section>
+      <footer>Smart Vision <b>·</b> Camera cố định <b>·</b> Cần kiểm tra lại cảnh báo bằng hình ảnh.</footer>
+    </main>
+    <dialog id="detail">
+      <div class="bar">
+        <h2 id="eventName"></h2>
+        <button id="close" class="quiet" aria-label="Đóng"><i data-icon="close"></i></button>
+      </div>
+      <div id="media"></div>
+      <div class="detailbody">
+        <div id="facts"></div>
+        <div id="links"></div>
+        <div class="verdict">
+          <button class="secondary" data-review="pending">Chờ xem</button>
+          <button class="secondary" data-review="false">Báo sai</button>
+          <button class="secondary" data-review="confirmed">Xác nhận đúng</button>
+        </div>
+      </div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
