@@ -2,6 +2,12 @@
 
 Ứng dụng phát hiện đồ vật có khả năng bị bỏ quên trong video hoặc trước một webcam cố định. Mỗi cảnh báo có ảnh, một đoạn video có đánh dấu, thời điểm, loại đồ vật, mã người từng ở gần và trạng thái đánh giá. Giao diện dùng tiếng Việt.
 
+![Bảng giám sát sau khi chạy video mẫu: túi xách trên bàn nằm trong khung đỏ, trong phòng không có ai, mục Cảnh báo ghi 1](docs/dashboard.webp)
+
+Ảnh chụp lúc chạy xong video mẫu. Hệ thống báo khi đã 30 giây không có ai ở gần túi. Khung đỏ ghi 45 giây vì bộ đếm chạy tiếp tới hết video.
+
+*Cảnh quay là video 9 của bộ dữ liệu [ABODA](https://github.com/kevinlin311tw/ABODA), [Lin và cộng sự, 2015](https://doi.org/10.1109/TIFS.2015.2408263).*
+
 ## Cài đặt nhanh
 
 Dùng Windows, Python 3.12 bản 64-bit và Git. Chạy trong PowerShell.
@@ -114,4 +120,4 @@ Bộ pytest kiểm tra quy tắc, API, tạo clip từ chuỗi khung thử, lưu
 
 ## Tài nguyên tham khảo
 
-Dùng [YOLO11 của Ultralytics](https://docs.ultralytics.com/models/yolo11/) với [ByteTrack](https://docs.ultralytics.com/modes/track/) và video nghiên cứu [ABODA của nhóm tác giả](https://github.com/kevinlin311tw/ABODA). Tải trực tiếp từ nguồn trong `tools/assets.py`. Khi công bố hoặc phân phối, kiểm tra điều kiện dùng video và [giấy phép Ultralytics](https://www.ultralytics.com/license).
+Dùng [YOLO11 của Ultralytics](https://docs.ultralytics.com/models/yolo11/) với [ByteTrack](https://docs.ultralytics.com/modes/track/) và video nghiên cứu [ABODA của nhóm tác giả](https://github.com/kevinlin311tw/ABODA). Tải trực tiếp từ nguồn trong `tools/assets.py`. Repo ABODA không ghi giấy phép, nên dự án này không kèm video mà chỉ dùng một khung hình không có người để minh họa kết quả. Khi công bố hoặc phân phối, kiểm tra điều kiện dùng video và [giấy phép Ultralytics](https://www.ultralytics.com/license).
